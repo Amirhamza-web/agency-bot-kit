@@ -1,0 +1,21 @@
+# Конфиг для Fly.io. Замените APP_NAME на свой (должно быть уникально глобально).
+app = "your-agency-bot"
+primary_region = "fra"
+
+[build]
+  dockerfile = "../Dockerfile"
+
+[mounts]
+  source = "bot_data"
+  destination = "/data"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"
+
+# Бот не слушает HTTP — это long-running worker.
+# Поэтому секции [http_service] нет. Деплой:
+#   fly launch --no-deploy --copy-config --name your-agency-bot
+#   fly volumes create bot_data --size 1 --region fra
+#   fly secrets set BOT_TOKEN=... CRM_KIND=... ...
+#   fly deploy
