@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Telegram-боты приёма заявок для агентств — от 2 дней, фикс-цена</title>
+<meta name="description" content="Разработка Telegram-ботов для приёма заявок с интеграцией в AmoCRM, Bitrix24 и Google Sheets. Срок 2 дня, фиксированная цена, исходники на GitHub." />
+<meta property="og:title" content="Telegram-боты приёма заявок для агентств" />
+<meta property="og:description" content="От 18 000 ₽, срок 2 дня. Интеграция AmoCRM/Bitrix24, уведомления менеджерам, деплой на бесплатном хостинге." />
+<meta property="og:type" content="website" />
+<style>
+  :root {
+    --bg: #0e1116;
+    --panel: #161b22;
+    --panel-2: #1c232c;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --accent-2: #3fb950;
+    --warn: #d29922;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "PT Sans", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .container { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+  header {
+    padding: 80px 0 60px;
+    background: radial-gradient(ellipse at top, #1f2937 0%, var(--bg) 70%);
+    border-bottom: 1px solid var(--border);
+  }
+  header h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    line-height: 1.15;
+    margin: 0 0 16px;
+    letter-spacing: -0.02em;
+  }
+  header h1 .accent { color: var(--accent); }
+  header .lede {
+    font-size: clamp(16px, 2.5vw, 19px);
+    color: var(--muted);
+    max-width: 720px;
+    margin: 0 0 32px;
+  }
+  .cta-row { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block;
+    padding: 12px 22px;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid transparent;
+    font-size: 15px;
+    transition: transform .05s ease, background .15s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--accent); color: #0d1117; }
+  .btn-primary:hover { background: #79b8ff; }
+  .btn-ghost { border-color: var(--border); color: var(--text); }
+  .btn-ghost:hover { background: var(--panel); }
+
+  section { padding: 64px 0; border-bottom: 1px solid var(--border); }
+  section h2 {
+    font-size: clamp(22px, 3.5vw, 30px);
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+  section .section-lede { color: var(--muted); margin: 0 0 32px; max-width: 720px; }
+
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .feature {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+  .feature h3 { margin: 0 0 8px; font-size: 17px; }
+  .feature p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .tier {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+  }
+  .tier.popular { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(88,166,255,.25); }
+  .tier .badge {
+    align-self: flex-start;
+    background: rgba(88,166,255,.15);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    margin-bottom: 12px;
+  }
+  .tier h3 { margin: 0 0 4px; font-size: 18px; }
+  .tier .price { font-size: 22px; font-weight: 700; margin: 8px 0 4px; }
+  .tier .price small { font-size: 13px; color: var(--muted); font-weight: 400; }
+  .tier .term { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+  .tier ul { list-style: none; padding: 0; margin: 0 0 18px; }
+  .tier li { font-size: 14px; padding: 6px 0; color: var(--text); border-top: 1px dashed var(--border); }
+  .tier li:first-child { border-top: 0; }
+  .tier li::before { content: "▸ "; color: var(--accent-2); margin-right: 4px; }
+
+  .stack { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
+    color: var(--text);
+    font-family: ui-monospace, "SF Mono", Monaco, Consolas, monospace;
+  }
+
+  .faq details {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  .faq summary { cursor: pointer; font-weight: 600; }
+  .faq details[open] summary { margin-bottom: 8px; }
+  .faq p { color: var(--muted); margin: 0; }
+
+  .contact-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    text-align: center;
+  }
+  .contact-card a { color: var(--accent); }
+
+  footer {
+    padding: 32px 0 48px;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+  }
+  footer a { color: var(--muted); }
+
+  @media (max-width: 640px) {
+    header { padding: 56px 0 40px; }
+    section { padding: 48px 0; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>Telegram-боты приёма заявок<br/><span class="accent">для агентств и малого бизнеса</span></h1>
+      <p class="lede">
+        Бот в Telegram собирает заявку, валидирует телефон, кладёт сделку в AmoCRM/Bitrix24
+        и уведомляет менеджеров — за 2 рабочих дня, фиксированная цена, исходники остаются у вас.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#contact">Обсудить проект</a>
+        <a class="btn btn-ghost" href="#demo">Посмотреть демо</a>
+        <a class="btn btn-ghost" href="https://github.com/Amirhamza-web/agency-bot-kit" target="_blank" rel="noopener">Код на GitHub</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="container">
+      <h2>Что делает бот</h2>
+      <p class="section-lede">Готовый production-каркас, который кастомизируется под клиента за 1–3 дня. Один раз спроектирован — много раз продан.</p>
+      <div class="features">
+        <div class="feature">
+          <h3>Диалог-воронка</h3>
+          <p>Имя → телефон → запрос → подтверждение. Шаги настраиваются под бизнес: город, бюджет, тип услуги, любые custom-поля.</p>
+        </div>
+        <div class="feature">
+          <h3>Валидация ввода</h3>
+          <p>Проверка и нормализация телефона (8 → +7, скобки, пробелы), фильтр имени, ограничения на длину запроса.</p>
+        </div>
+        <div class="feature">
+          <h3>Интеграция CRM</h3>
+          <p>AmoCRM v4 (long-lived token), Bitrix24 (входящий webhook), Google Sheets (для бюджета 0). Единый интерфейс — легко добавить ещё.</p>
+        </div>
+        <div class="feature">
+          <h3>Уведомления менеджерам</h3>
+          <p>Дублирование новой заявки в рабочий Telegram-чат со ссылкой прямо на сделку в CRM. Маршрутизация по правилам.</p>
+        </div>
+        <div class="feature">
+          <h3>Дедупликация и аудит</h3>
+          <p>SQLite-журнал всех заявок: один пользователь не может залить 100 заявок за минуту, все попытки видны в логе.</p>
+        </div>
+        <div class="feature">
+          <h3>Деплой за вечер</h3>
+          <p>Dockerfile + конфиги для Fly.io / Railway. Бесплатный хостинг, healthcheck, рестарт при падении, логи в реальном времени.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tiers">
+    <div class="container">
+      <h2>Тарифы</h2>
+      <p class="section-lede">Фиксированные цены без "от" и сюрпризов. В каждом тарифе — исходный код, документация и поддержка.</p>
+      <div class="tiers">
+        <div class="tier">
+          <h3>Стартовый</h3>
+          <div class="price">18 000 ₽ <small>фикс</small></div>
+          <div class="term">Срок: 2 дня</div>
+          <ul>
+            <li>Бот с диалогом приёма заявок</li>
+            <li>Валидация телефона и имени</li>
+            <li>Уведомление менеджеру в Telegram</li>
+            <li>Хранение в Google Sheets / SQLite</li>
+            <li>Деплой на бесплатный хостинг</li>
+            <li>Инструкция по эксплуатации</li>
+          </ul>
+        </div>
+        <div class="tier popular">
+          <span class="badge">Популярный</span>
+          <h3>Бизнес</h3>
+          <div class="price">45 000–80 000 ₽ <small>фикс</small></div>
+          <div class="term">Срок: 3–4 дня</div>
+          <ul>
+            <li>Всё из «Стартового»</li>
+            <li>Интеграция AmoCRM или Bitrix24</li>
+            <li>Custom-поля, воронка, ответственные</li>
+            <li>Распределение между менеджерами</li>
+            <li>Дневная сводка в Telegram-чат</li>
+            <li>Тесты на pytest</li>
+            <li>14 дней поддержки</li>
+          </ul>
+        </div>
+        <div class="tier">
+          <h3>Воронка</h3>
+          <div class="price">от 90 000 ₽ <small>фикс</small></div>
+          <div class="term">Срок: 6–9 дней</div>
+          <ul>
+            <li>Всё из «Бизнеса»</li>
+            <li>Inline-кнопки, категории услуг</li>
+            <li>Ремаркетинг по незавершённым диалогам</li>
+            <li>Интеграция WhatsApp (Wazzup/Green API)</li>
+            <li>Дашборд статистики (FastAPI)</li>
+            <li>30 дней поддержки</li>
+          </ul>
+        </div>
+        <div class="tier">
+          <h3>Под ключ</h3>
+          <div class="price">от 180 000 ₽ <small>фикс</small></div>
+          <div class="term">Срок: 10–15 дней</div>
+          <ul>
+            <li>Всё из «Воронки»</li>
+            <li>Сайт-форма + Avito + WhatsApp</li>
+            <li>Авто-ответы на FAQ</li>
+            <li>A/B тесты сообщений и воронок</li>
+            <li>60 дней поддержки</li>
+            <li>Обучение менеджеров</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack">
+    <div class="container">
+      <h2>Стек и принципы</h2>
+      <p class="section-lede">Никакого vendor-lock и no-code "магии". Прозрачный код на индустриальном стеке.</p>
+      <div class="stack">
+        <span class="chip">Python 3.12</span>
+        <span class="chip">aiogram 3</span>
+        <span class="chip">httpx (async)</span>
+        <span class="chip">SQLite</span>
+        <span class="chip">Docker</span>
+        <span class="chip">Fly.io / Railway</span>
+        <span class="chip">AmoCRM v4 API</span>
+        <span class="chip">Bitrix24 webhooks</span>
+        <span class="chip">Google Apps Script</span>
+        <span class="chip">pytest</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="demo">
+    <div class="container">
+      <h2>Демо и репозиторий</h2>
+      <p class="section-lede">Открытый код, можно посмотреть как работает изнутри. Демо-бот — рабочий, проходит реальный сценарий заявки.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/Amirhamza-web/agency-bot-kit" target="_blank" rel="noopener">GitHub: agency-bot-kit</a>
+        <a class="btn btn-ghost" href="https://github.com/Amirhamza-web/agency-bot-kit/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">Описание стека</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="faq">
+    <div class="container">
+      <h2>Частые вопросы</h2>
+
+      <details>
+        <summary>А почему фикс-цена, а не часовая ставка?</summary>
+        <p>Фикс-цена защищает обе стороны. Вы знаете итоговый бюджет, я знаю объём. Если задача требует подгонки под "ещё одну штуку" — это отдельная смета, чтобы не было обид.</p>
+      </details>
+
+      <details>
+        <summary>Что если у нас нет CRM?</summary>
+        <p>Самый простой и бесплатный вариант — Google Sheets + Apps Script. Заявки падают в таблицу, менеджеры видят в реальном времени. Для большинства малых агентств этого достаточно. Когда вырастете — мигрируем в AmoCRM или Bitrix.</p>
+      </details>
+
+      <details>
+        <summary>Кто владеет кодом после сдачи?</summary>
+        <p>Вы. Передаю исходники в виде GitHub-репозитория, лицензия — на ваше усмотрение, никаких роялти и привязок ко мне.</p>
+      </details>
+
+      <details>
+        <summary>Как платить?</summary>
+        <p>50% предоплата, 50% после успешного запуска и тестов. Безналичный перевод, чек самозанятого. Для проектов 100+ тыс ₽ — короткий договор-оферта.</p>
+      </details>
+
+      <details>
+        <summary>Сколько стоит хостинг?</summary>
+        <p>Для большинства клиентов — 0 ₽. Fly.io даёт бесплатно 3 small-VM, этого хватает на 3 ботов на одном аккаунте. Если поток заявок большой (10k+/мес) — переедем на VPS за ~500 ₽/мес.</p>
+      </details>
+
+      <details>
+        <summary>А если бот сломается через месяц?</summary>
+        <p>Любой тариф включает поддержку (14–60 дней). В этот период правки бесплатно. После — почасовка или продление пакетом за фикс-сумму.</p>
+      </details>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="container">
+      <h2>Связаться</h2>
+      <p class="section-lede">Опишите задачу в одном сообщении: что у вас сейчас, что хочется, есть ли дедлайн. За 1 рабочий день верну смету и план.</p>
+      <div class="contact-card">
+        <p style="margin:0 0 8px">Telegram: <a href="https://t.me/" target="_blank" rel="noopener">@your_username</a></p>
+        <p style="margin:0 0 8px">Email: <a href="mailto:hello@example.com">hello@example.com</a></p>
+        <p style="margin:0">GitHub: <a href="https://github.com/Amirhamza-web" target="_blank" rel="noopener">github.com/Amirhamza-web</a></p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      Open source: <a href="https://github.com/Amirhamza-web/agency-bot-kit" target="_blank" rel="noopener">agency-bot-kit</a>.
+      Документация и playbook лежат в репозитории.
+    </div>
+  </footer>
+</body>
+</html>
